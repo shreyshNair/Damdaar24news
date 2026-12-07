@@ -53,6 +53,9 @@ Open http://localhost:3000 and http://localhost:3000/admin.
 
 ## Deploy
 
+Every push to `main` on GitHub deploys to production automatically. Pushes to other
+branches get a preview URL. To deploy from your machine without pushing:
+
 ```powershell
 vercel deploy --prod
 ```
