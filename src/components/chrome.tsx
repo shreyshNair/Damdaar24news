@@ -173,9 +173,22 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-[1240px] px-4 py-5 text-sm text-white/50 md:px-6">
-          © 2026 <span translate="no" className="notranslate">Damdaar24news</span>। सर्वाधिकार सुरक्षित।
-        </p>
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-white/50 md:px-6">
+          <p>
+            © 2026 <span translate="no" className="notranslate">Damdaar24news</span>। सर्वाधिकार सुरक्षित।
+          </p>
+          <Link
+            href="/admin/login"
+            rel="nofollow"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+          >
+            <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            एडमिन लॉग इन
+          </Link>
+        </div>
       </div>
     </footer>
   );
