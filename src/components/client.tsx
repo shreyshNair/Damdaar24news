@@ -356,3 +356,52 @@ export function LanguagePicker() {
     </div>
   );
 }
+
+/** Horizontal snap rail with prev/next buttons that enable/disable at the ends. */
+export function Rail({ children, label }: { children: React.ReactNode; label: string }) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+
+  useEffect(() => {
+    if (!el) return;
+    const update = () =>
+      setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [el]);
+
+  const go = (dir: 1 | -1) => el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  const btn =
+    "grid size-10 place-items-center rounded-full border border-white/25 text-white transition-all hover:border-white hover:bg-white hover:text-ink disabled:pointer-events-none disabled:opacity-30";
+
+  return (
+    <div>
+      <div
+        ref={setEl}
+        role="region"
+        aria-label={label}
+        data-lenis-prevent-horizontal
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:gap-4 md:mx-0 md:px-0"
+      >
+        {children}
+      </div>
+      <div className="mt-5 hidden justify-end gap-2 md:flex">
+        <button type="button" className={btn} onClick={() => go(-1)} disabled={edge.start} aria-label="पिछले वीडियो">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <button type="button" className={btn} onClick={() => go(1)} disabled={edge.end} aria-label="अगले वीडियो">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}

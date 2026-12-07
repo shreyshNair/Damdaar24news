@@ -169,3 +169,19 @@ font[class^="VIpgJd"] {
 .VIpgJd-yAWNEb-L7lbkb {
   display: none !important;
 }
+
+/* On-air lower-third: red tab wipes in, then the caption bar. The page's one load animation. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.chyron-tab {
+  animation: wipe-in 0.45s var(--ease-out-quart) 0.1s both;
+}
+.chyron-bar {
+  animation: wipe-in 0.6s var(--ease-out-quart) 0.3s both;
+}

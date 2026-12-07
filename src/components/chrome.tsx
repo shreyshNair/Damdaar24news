@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CATEGORIES } from "@/lib/categories";
-import { getBreaking } from "@/lib/news";
+import { getAllArticles, getBreaking } from "@/lib/news";
 import { HeaderShell, LanguagePicker, NavLinks, Today } from "./client";
 
 export function Header() {
@@ -25,6 +25,7 @@ export function Header() {
         </Link>
 
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <LiveBug />
           <LanguagePicker />
           <span className="hidden text-sm text-muted lg:block">
             <Today />
@@ -64,6 +65,23 @@ export function Header() {
         </div>
       </nav>
     </HeaderShell>
+  );
+}
+
+/** Like a channel's on-screen "LIVE" bug: only shows when a live story is running. */
+async function LiveBug() {
+  const live = (await getAllArticles(20)).find((a) => a.isLive);
+  if (!live) return null;
+  return (
+    <Link
+      href={`/${live.category}/${live.slug}`}
+      title={live.title}
+      className="flex h-10 items-center gap-2 rounded-full bg-red pl-3 pr-3.5 text-[0.92rem] font-semibold text-white transition-colors hover:bg-red-deep"
+    >
+      <span className="live-dot size-2 rounded-full bg-white" aria-hidden />
+      लाइव
+      <span className="sr-only">: {live.title}</span>
+    </Link>
   );
 }
 

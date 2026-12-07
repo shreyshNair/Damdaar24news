@@ -43,8 +43,12 @@ async function CategoryContent({ params }: { params: PageProps<"/[category]">["p
 
   return (
     <>
-      <header className="flex items-baseline gap-4 border-b-2 border-ink pb-3 pt-10">
-        <h1 className="headline-xl text-[3rem] leading-none sm:text-[4rem]">{cat.name}</h1>
+      <header className="flex items-center gap-4 pt-10">
+        <h1 className="headline-xl flex items-center gap-4 text-[3rem] leading-none sm:text-[4.5rem]">
+          <span aria-hidden className="h-[0.7em] w-2.5 bg-red" />
+          {cat.name}
+        </h1>
+        <span aria-hidden className="h-px flex-1 bg-rule" />
         <p className="text-muted">{items.length} खबरें</p>
       </header>
 

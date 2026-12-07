@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
 import { getAllArticles } from "@/lib/news";
 import type { Article, CategorySlug } from "@/lib/types";
@@ -8,15 +7,16 @@ import {
   SectionHead,
   StoryCard,
   StoryRow,
-  VideoCard,
+  ReelCard,
 } from "@/components/stories";
+import { Rail } from "@/components/client";
 
 const BLOCKS: CategorySlug[] = ["shahar", "pradesh", "desh", "rajneeti", "apradh", "khel"];
 
 export default async function Home() {
   const all = await getAllArticles();
   const text = all.filter((a) => a.category !== "video");
-  const videos = all.filter((a) => a.category === "video");
+  const videos = all.filter((a) => a.category === "video" || a.media.type !== "image").slice(0, 12);
 
   if (!all.length) {
     return (
@@ -37,21 +37,24 @@ export default async function Home() {
       <h1 className="sr-only">Damdaar24news — आज की ताज़ा खबरें</h1>
 
       {/* Lead + latest wire */}
-      <section className="grid gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
+      <section className="grid gap-12 pt-6 sm:pt-8 lg:grid-cols-[minmax(0,1fr)_330px] lg:gap-14">
         <div>
           <LeadStory a={lead} />
-          <div className="mt-10 grid gap-8 sm:grid-cols-3">
-            {top.map((a) => (
-              <StoryCard key={a.id} a={a} />
-            ))}
-          </div>
+          {top.length > 0 && (
+            <div className="mt-12 grid gap-8 border-t border-rule pt-8 sm:grid-cols-3 sm:gap-6">
+              {top.map((a) => (
+                <StoryCard key={a.id} a={a} />
+              ))}
+            </div>
+          )}
         </div>
         <aside aria-labelledby="latest" className="lg:sticky lg:top-36 lg:self-start">
-          <div className="mb-5 flex items-center justify-between border-b-2 border-ink pb-2">
-            <h2 id="latest" className="headline text-[1.5rem] leading-none">
+          <div className="mb-5 flex items-center gap-3">
+            <h2 id="latest" className="headline-xl flex items-center gap-2.5 text-[1.6rem] leading-none">
+              <span aria-hidden className="h-[0.75em] w-1.5 bg-red" />
               ताज़ा खबरें
             </h2>
-            <span className="flex items-center gap-1.5 text-[0.85rem] text-muted">
+            <span className="ml-auto flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-1 text-[0.8rem] text-muted">
               <span className="live-dot size-1.5 rounded-full bg-red" aria-hidden />
               लगातार अपडेट
             </span>
@@ -60,21 +63,16 @@ export default async function Home() {
         </aside>
       </section>
 
-      {/* Video band — the one dark surface on the page */}
+      {/* Video band: the one dark surface on the page */}
       {videos.length > 0 && (
-        <section className="relative left-1/2 mt-20 w-screen -translate-x-1/2 bg-ink py-12 text-white">
+        <section className="relative left-1/2 mt-20 w-screen -translate-x-1/2 bg-ink py-12 text-white sm:py-14">
           <div className="mx-auto max-w-[1240px] px-4 md:px-6">
-            <div className="mb-6 flex items-end justify-between border-b-2 border-white pb-2">
-              <h2 className="headline text-[1.75rem] leading-none">वीडियो</h2>
-              <Link href="/video" className="text-[0.92rem] font-medium text-white/80 hover:text-white">
-                सभी वीडियो
-              </Link>
-            </div>
-            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
+            <SectionHead title="वीडियो" href="/video" tone="dark" linkLabel="सभी वीडियो" />
+            <Rail label="वीडियो">
               {videos.map((v) => (
-                <VideoCard key={v.id} a={v} />
+                <ReelCard key={v.id} a={v} />
               ))}
-            </div>
+            </Rail>
           </div>
         </section>
       )}

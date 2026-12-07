@@ -72,7 +72,10 @@ async function ArticleContent({ params }: { params: Props["params"] }) {
               होम
             </Link>
             <span aria-hidden>/</span>
-            <Link href={`/${cat.slug}`} className="font-medium text-red hover:text-red-deep">
+            <Link
+              href={`/${cat.slug}`}
+              className="bg-red px-2.5 py-0.5 font-medium text-white transition-colors hover:bg-red-deep"
+            >
               {cat.name}
             </Link>
             {a.isLive && (
@@ -82,7 +85,7 @@ async function ArticleContent({ params }: { params: Props["params"] }) {
             )}
           </nav>
 
-          <h1 className="headline-xl mt-3 text-[2.1rem] sm:text-[2.8rem] lg:text-[3.2rem]">{a.title}</h1>
+          <h1 className="headline-xl mt-4 text-[2.2rem] sm:text-[3rem] lg:text-[3.5rem]">{a.title}</h1>
           <p className="mt-4 text-[1.2rem] leading-relaxed text-ink/75">{a.summary}</p>
 
           <div className="mt-6 flex flex-col gap-4 border-y border-rule py-4 sm:flex-row sm:items-center sm:justify-between">

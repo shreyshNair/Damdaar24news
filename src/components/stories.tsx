@@ -68,19 +68,28 @@ export function LiveTag() {
   );
 }
 
-/** Homepage lead: the one place the headline gets to be loud. */
-export function LeadStory({ a }: { a: Article }) {
+/**
+ * Homepage lead, styled like the channel's on-air lower-third: a red tab
+ * (section + time) and a white caption bar that overlaps the photo.
+ */
+export function LeadStory({ a, as: Tag = "h2" }: { a: Article; as?: "h1" | "h2" }) {
+  const cat = getCategory(a.category);
   return (
     <article className="group">
       <Link href={href(a)} className="block">
-        <Thumb a={a} sizes="(min-width: 1024px) 760px, 100vw" className="aspect-[16/10]" priority />
-        <div className="mt-5">
-          <Meta a={a} />
-          <h2 className="headline-xl mt-2 text-[2.1rem] sm:text-[2.75rem] lg:text-[3.35rem]">
+        <Thumb a={a} sizes="(min-width: 1024px) 800px, 100vw" className="aspect-[16/10] sm:aspect-[16/9]" priority />
+        <div className="relative -mt-10 mr-4 sm:-mt-24 sm:ml-6 sm:mr-14">
+          <p className="chyron-tab inline-flex items-center gap-2.5 bg-red px-3.5 py-1.5 text-[0.9rem] font-medium text-white sm:px-5">
+            {a.isLive && <span className="live-dot size-2 rounded-full bg-white" aria-hidden />}
+            {a.isLive ? "लाइव" : cat?.name}
+            <span aria-hidden className="h-3.5 w-px bg-white/50" />
+            <TimeAgo iso={a.publishedAt} fallback={formatDateTime(a.publishedAt)} />
+          </p>
+          <Tag className="chyron-bar headline-xl bg-paper pb-2 pr-4 pt-3 text-[2rem] sm:px-5 sm:pt-4 sm:text-[2.7rem] lg:text-[3.2rem]">
             <span className="hl-link">{a.title}</span>
-          </h2>
-          <p className="mt-3 max-w-[62ch] text-[1.08rem] text-ink/75">{a.summary}</p>
+          </Tag>
         </div>
+        <p className="mt-2 max-w-[60ch] text-[1.08rem] leading-relaxed text-ink/70 sm:ml-6 sm:px-5">{a.summary}</p>
       </Link>
     </article>
   );
@@ -149,16 +158,34 @@ export function LatestWire({ items }: { items: Article[] }) {
   );
 }
 
-export function SectionHead({ title, href: link }: { title: string; href?: string }) {
+export function SectionHead({
+  title,
+  href: link,
+  id,
+  tone = "light",
+  linkLabel = "सभी देखें",
+}: {
+  title: string;
+  href?: string;
+  id?: string;
+  tone?: "light" | "dark";
+  linkLabel?: string;
+}) {
+  const dark = tone === "dark";
   return (
-    <div className="mb-6 flex items-end justify-between gap-4 border-b-2 border-ink pb-2">
-      <h2 className="headline text-[1.75rem] leading-none">{title}</h2>
+    <div className="mb-6 flex items-center gap-4">
+      <h2 id={id} className="headline-xl flex items-center gap-3 text-[1.9rem] leading-none sm:text-[2.3rem]">
+        {/* Same red tab as the lead story's on-air caption */}
+        <span aria-hidden className="h-[0.75em] w-1.5 bg-red" />
+        {title}
+      </h2>
+      <span aria-hidden className={`h-px flex-1 ${dark ? "bg-white/20" : "bg-rule"}`} />
       {link && (
         <Link
           href={link}
-          className="group/more flex items-center gap-1 text-[0.92rem] font-medium text-red"
+          className={`group/more flex shrink-0 items-center gap-1 text-[0.92rem] font-medium ${dark ? "text-white/80 hover:text-white" : "text-red"}`}
         >
-          सभी देखें
+          {linkLabel}
           <svg
             viewBox="0 0 24 24"
             className="size-4 transition-transform duration-300 group-hover/more:translate-x-1"
@@ -175,17 +202,32 @@ export function SectionHead({ title, href: link }: { title: string; href?: strin
   );
 }
 
-export function VideoCard({ a }: { a: Article }) {
+/** Vertical 9:16 card: the channel publishes as Reels, so the site shows video the same way. */
+export function ReelCard({ a }: { a: Article }) {
   return (
-    <article className="group w-[78vw] shrink-0 snap-start sm:w-[340px]">
-      <Link href={href(a)} className="block">
-        <Thumb a={a} sizes="340px" className="aspect-video" />
-        <h3 className="headline mt-3 text-[1.15rem] text-white">
-          <span className="hl-link">{a.title}</span>
-        </h3>
-        <p className="mt-1 text-[0.85rem] text-white/60">
-          <TimeAgo iso={a.publishedAt} fallback={formatDateTime(a.publishedAt)} />
-        </p>
+    <article className="group w-[44vw] shrink-0 snap-start sm:w-[230px]">
+      <Link href={href(a)} className="relative block aspect-[9/16] overflow-hidden rounded-xl bg-black">
+        <Image
+          src={poster(a)}
+          alt={a.media.alt}
+          fill
+          sizes="230px"
+          className="object-cover transition-transform duration-700 ease-[var(--ease-out-quart)] group-hover:scale-[1.04]"
+        />
+        {/* Scrim only for legibility of the caption */}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+        <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-red text-white transition-transform duration-300 group-hover:scale-110">
+          <svg viewBox="0 0 24 24" className="ml-0.5 size-4" fill="currentColor" aria-hidden>
+            <path d="M7 4v16l13-8z" />
+          </svg>
+          <span className="sr-only">वीडियो</span>
+        </span>
+        <div className="absolute inset-x-0 bottom-0 p-3.5">
+          <h3 className="headline text-[1.05rem] leading-snug text-white">{a.title}</h3>
+          <p className="mt-1.5 text-[0.8rem] text-white/65">
+            <TimeAgo iso={a.publishedAt} fallback={formatDateTime(a.publishedAt)} />
+          </p>
+        </div>
       </Link>
     </article>
   );
