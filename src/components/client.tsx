@@ -197,11 +197,16 @@ const LANGS = [
 type LangCode = (typeof LANGS)[number]["code"];
 
 function readLang(): LangCode {
-  const m = document.cookie.match(/(?:^|;\s*)googtrans=\/hi\/([a-z]+)/);
+  // Source is "auto" now; "/hi/" is accepted for readers who chose a language before.
+  const m = document.cookie.match(/(?:^|;\s*)googtrans=\/(?:auto|hi)\/([a-z]+)/);
   const code = m?.[1];
   return (LANGS.find((l) => l.code === code)?.code ?? "hi") as LangCode;
 }
 
+/**
+ * Source language is "auto": reporters may write a story in Hindi or English,
+ * so Google has to detect it per piece of text rather than assume Hindi.
+ */
 function writeLang(code: LangCode) {
   const host = window.location.hostname;
   // Google reads the cookie on both the host and its parent domain, so set/clear both.
@@ -210,8 +215,28 @@ function writeLang(code: LangCode) {
     document.cookie =
       code === "hi"
         ? `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT${d}`
-        : `googtrans=/hi/${code}; path=/; max-age=31536000; SameSite=Lax${d}`;
+        : `googtrans=/auto/${code}; path=/; max-age=31536000; SameSite=Lax${d}`;
   }
+}
+
+/** True when the page shows a story written in a Latin-script language (e.g. English). */
+function hasForeignText() {
+  // Stories appear in <main> and in the breaking-news ticker.
+  const text = [...document.querySelectorAll("main, .ticker")]
+    .map((el) => {
+      const clone = el.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll(".notranslate, [translate='no'], script, style").forEach((n) => n.remove());
+      return clone.textContent ?? "";
+    })
+    .join(" ");
+  // Four Latin words in a row: a headline or sentence, not a stray brand name.
+  return /[A-Za-z]{2,}(?:[\s,'’:-]+[A-Za-z]{2,}){3,}/.test(text);
+}
+
+function startTranslate() {
+  patchDomForTranslate();
+  keepBrandInTitle();
+  loadGoogleTranslate();
 }
 
 /**
@@ -258,7 +283,7 @@ function loadGoogleTranslate() {
   };
   w.googleTranslateElementInit = () => {
     new w.google!.translate.TranslateElement(
-      { pageLanguage: "hi", includedLanguages: LANGS.map((l) => l.code).join(","), autoDisplay: false },
+      { pageLanguage: "auto", includedLanguages: LANGS.map((l) => l.code).join(","), autoDisplay: false },
       "google_translate_element",
     );
   };
@@ -275,14 +300,32 @@ export function LanguagePicker() {
 
   useEffect(() => {
     const current = readLang();
-    // Hindi readers never download Google's script.
     if (current !== "hi") {
-      patchDomForTranslate();
-      keepBrandInTitle();
-      loadGoogleTranslate();
+      startTranslate();
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reading a cookie on mount
       setLang(current);
+      return;
     }
+    // Hindi readers only download Google's script when a story isn't in Hindi.
+    // Session-only cookie, so it never overrides a language the reader picked.
+    const toHindi = () => {
+      if (document.getElementById("gt-script") || !hasForeignText()) return false;
+      document.cookie = "googtrans=/auto/hi; path=/; SameSite=Lax";
+      startTranslate();
+      return true;
+    };
+    if (toHindi()) return;
+    // Client-side navigation swaps <main> without remounting the header.
+    let t: ReturnType<typeof setTimeout>;
+    const obs = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => toHindi() && obs.disconnect(), 300);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      clearTimeout(t);
+      obs.disconnect();
+    };
   }, []);
 
   useEffect(() => {
